@@ -5,13 +5,14 @@ import cookieParser from "cookie-parser";
 import authRoute from "./routes/auth.route.js";
 import messageRoute from "./routes/message.route.js";
 import path from "path";
+import { connectToDB } from "./lib/db.js";
+import { ENV } from "./lib/env.js"; 
 const app = express();
 dotenv.config();
 const _dirname = path.resolve();
 app.use(express.json());
 app.use(cookieParser());
 
-const PORT = process.env.PORT || 8000;
 
 // endpoint
 app.use("/api/auth", authRoute);
@@ -19,7 +20,7 @@ app.use("/api/messages", messageRoute);
 
 
 // Configuration pour la production
-if (process.env.NODE_ENV === "production") {
+if (ENV.NODE_ENV === "production") {
     // Servir les fichiers statiques du frontend
     app.use(express.static(path.join(_dirname, "../frontend/dist")));
     
@@ -29,4 +30,7 @@ if (process.env.NODE_ENV === "production") {
     });
 }
  
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(ENV.PORT, () => {
+    console.log(`Server running on port ${ENV.PORT}`)
+    connectToDB();
+});
