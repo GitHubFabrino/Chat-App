@@ -1,14 +1,29 @@
-import React from 'react'
+import React , { useEffect } from 'react'
 import { Routes, Route } from 'react-router'
 import ChatPage from './pages/ChatPage'
 import SingUpPage from './pages/SingUpPage'
 import LoginPage from './pages/LoginPage'
 import { useAuthStore } from './store/useAuthStore'
+import { Navigate } from 'react-router'
+import PageLoader from './components/PageLoader'
+import { Toaster } from 'react-hot-toast'
+
+
+
+
 const App = () => {
-    const { authUser , isLoggedIn , login } = useAuthStore();
+    const { checkAuth , isCheckingAuth , authUser} = useAuthStore();
+    
+    useEffect(() => {
+        checkAuth();
+    }, [checkAuth]);
+
     console.log(authUser);
-    console.log(isLoggedIn);
-    console.log(login);
+
+    if(isCheckingAuth){
+        return <PageLoader/>
+    }
+    
   return (
     <div className="min-h-screen bg-slate-900 relative flex items-center justify-center p-4 overflow-hidden">
     {/* DECORATORS - GRID BG & GLOW SHAPES */}
@@ -16,10 +31,12 @@ const App = () => {
     <div className="absolute top-0 -left-4 size-96 bg-pink-500 opacity-20 blur-[100px]" />
     <div className="absolute bottom-0 -right-4 size-96 bg-cyan-500 opacity-20 blur-[100px]" />
     <Routes>
-    <Route path="/" element={<ChatPage />} />
-    <Route path="/singup" element={<SingUpPage />} />
-    <Route path="/login" element={<LoginPage />} />
+    <Route path="/" element={ authUser ? <ChatPage /> : <Navigate to="/login" />} />
+    <Route path="/singup" element={ authUser ? <Navigate to="/" /> : <SingUpPage />} />
+    <Route path="/login" element={ authUser ? <Navigate to="/" /> : <LoginPage />} />
    </Routes>
+
+   <Toaster position="top-center" richColors />
    </div>
   )
 }

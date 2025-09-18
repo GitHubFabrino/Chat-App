@@ -7,12 +7,20 @@ import messageRoute from "./routes/message.route.js";
 import path from "path";
 import { connectToDB } from "./lib/db.js";
 import { ENV } from "./lib/env.js"; 
+import cors from "cors";
+
+
 const app = express();
+app.use(cors({
+    origin : ENV.CLIENT_URL,
+    credentials : true
+}));
 dotenv.config();
 const _dirname = path.resolve();
 // Trust proxy to ensure req.ip is correctly populated (useful in dev behind proxies)
 app.set("trust proxy", 1);
-app.use(express.json());
+app.use(express.json({limit : "50mb"}));
+app.use(express.urlencoded({limit : "50mb" , extended : true}));
 app.use(cookieParser());
 
 

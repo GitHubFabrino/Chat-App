@@ -1,16 +1,82 @@
 import { create } from "zustand";
+import axiosInstance from "../lib/axios";
+import { toast } from "react-hot-toast";
 
 export const useAuthStore = create((set, get) => ({
-    authUser: { name: "Fab", email: "fab@gmail.com", photoURL: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" },
-    isLoggedIn: false,
+    authUser :null , 
+    isCheckingAuth : true , 
+    isSigningUp : false , 
+    isLoggingIn : false , 
 
-    login: () => {
-        set({ isLoggedIn: true });
-        console.log("login function" + isLoggedIn);
+    checkAuth : async () => {
+        try {
+            const res = await axiosInstance.get("/auth/check");
+            set({ authUser : res.data });
+        } catch (error) {
+            console.log("error checking auth" , error);
+            set({ authUser : null });
+        }finally {
+            set({ isCheckingAuth : false });
+        }
     },
-    
-    // login: (user) => set({ authUser: user, isLoggedIn: true }),
-    // logout: () => set({ authUser: { name: "", email: "", photoURL: "" }, isLoggedIn: false }),
+
+    signup: async (formData) => {
+        set({ isSigningUp : true });
+        try {
+            const res = await axiosInstance.post("/auth/signup" , formData);
+            set({ authUser : res.data });
+
+            toast.success("Account created successfully");
+
+
+        } catch (error) {
+            console.log("error signing up" , error);
+            toast.error(error.response.data.message);
+        }finally {
+            set({ isSigningUp : false });
+        }
+    },
+
+    login: async (formData) => {
+        set({ isLoggingIn : true });
+        try {
+            const res = await axiosInstance.post("/auth/login" , formData);
+            set({ authUser : res.data });
+
+            toast.success("Logged in successfully");
+
+
+        } catch (error) {
+            console.log("error signing up" , error);
+            toast.error(error.response.data.message);
+        }finally {
+            set({ isLoggingIn : false });
+        }
+    },
+
+    logout: async () => {
+        try {
+            await axiosInstance.post("/auth/logout");
+            set({ authUser : null });
+            toast.success("Logged out successfully");
+        } catch (error) {
+            console.log("error logging out" , error);
+            toast.error(error.response.data.message);
+        }
+    },
+
+    updateProfile : async (formData) => {
+        try {
+            const res = await axiosInstance.put("/auth/update-profile" , formData);
+            set({ authUser : res.data });
+            toast.success("Profile updated successfully");
+        } catch (error) {
+            console.log("error updating profile" , error);
+            toast.error(error.response.data.message);
+        }
+    }
+
+
     
     
     
