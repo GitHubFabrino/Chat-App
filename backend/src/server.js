@@ -10,6 +10,8 @@ import { ENV } from "./lib/env.js";
 const app = express();
 dotenv.config();
 const _dirname = path.resolve();
+// Trust proxy to ensure req.ip is correctly populated (useful in dev behind proxies)
+app.set("trust proxy", 1);
 app.use(express.json());
 app.use(cookieParser());
 

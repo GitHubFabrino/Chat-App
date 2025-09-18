@@ -1,9 +1,9 @@
-
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../lib/utils.js";
 import { sendWelcomeEmail } from "../emails/emailHandlers.js";
 import { ENV } from "../lib/env.js";
+import cloudinary from "../lib/cloudinary.js";
 
 export const signup = async (req, res) => {
     
@@ -96,4 +96,25 @@ export const login = async (req, res) => {
 export const logout = async (req, res) => {
     res.cookie("jwt", "", {maxAge: 0});
     res.status(200).json({message: "Logout successful"});
+}
+
+
+export const updateProfile = async (req, res) => {
+    try {
+        const {profilePicture} = req.body;
+        if(!profilePicture) return res.status(400).json({message: "Profile picture is required"});
+
+        const userId = req.user._id;
+        const uploadResponse = await cloudinary.uploader.upload(profilePicture);
+
+        const updatedUser = await User.findByIdAndUpdate(userId, {profilePicture: uploadResponse.secure_url} , {new: true});
+
+        if(!updatedUser){
+            return res.status(400).json({message: "User not found"});
+        }
+        res.status(200).json(updatedUser);
+    } catch (error) {
+        return res.status(500).json({message: error.message});
+    }
+
 }
