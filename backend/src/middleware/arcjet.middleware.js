@@ -6,11 +6,7 @@ export const arcjetProtection = async (req, res, next) => {
     try {
 
         const decision = await aj.protect(req);
-        console.log("Arcjet decision:", decision);
-        console.log("Decision denied?", decision.isDenied());
-        console.log("Decision reason?", decision.reason);
-
-
+  
         if (decision.isDenied()) {
             // In non-production, don't block requests; just log and continue
             const isNonProd = (ENV.ARCJET_ENV && ENV.ARCJET_ENV.toLowerCase() !== "production") || (ENV.NODE_ENV && ENV.NODE_ENV.toLowerCase() !== "production");
