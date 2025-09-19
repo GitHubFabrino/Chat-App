@@ -8,9 +8,9 @@ import path from "path";
 import { connectToDB } from "./lib/db.js";
 import { ENV } from "./lib/env.js"; 
 import cors from "cors";
+import { io , app , server } from "./lib/socket.js";
 
 
-const app = express();
 app.use(cors({
     origin : ENV.CLIENT_URL,
     credentials : true
@@ -40,7 +40,7 @@ if (ENV.NODE_ENV === "production") {
     });
 }
  
-app.listen(ENV.PORT, () => {
+server.listen(ENV.PORT, () => {
     console.log(`Server running on port ${ENV.PORT}`)
     connectToDB();
 });

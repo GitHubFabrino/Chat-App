@@ -4,10 +4,9 @@ import { useEffect } from "react";
 import { useAuthStore } from "../store/useAuthStore";
 
 function ChatHeader() {
-  const { selectedUser, setSelectedUser } = useChatStore();
+  const { selectedUser, setSelectedUser  } = useChatStore();
   const { onlineUsers } = useAuthStore();
-//   const isOnline = onlineUsers.includes(selectedUser._id);
-  const isOnline = true;
+  const isOnline = onlineUsers.includes(selectedUser._id);
 
 
   useEffect(() => {

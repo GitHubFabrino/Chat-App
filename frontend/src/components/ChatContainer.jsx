@@ -18,7 +18,9 @@ function ChatContainer() {
       setSelectedUser,
       isUserLoading , 
       isMessagesLoading , 
-      isSoundEnabled } = useChatStore();
+      isSoundEnabled , 
+      subscribeToNewMessages,
+      unsubscribeToNewMessages } = useChatStore();
       const {authUser} = useAuthStore();
 
       const messageEndRef = useRef(null);
@@ -26,14 +28,20 @@ function ChatContainer() {
       useEffect(() => {
         if(selectedUser) {
           getMessagesByUserId(selectedUser._id);
+          subscribeToNewMessages();
+          return () => {
+            unsubscribeToNewMessages();
+          };
         }
-      }, [selectedUser , getMessagesByUserId]);
+      }, [selectedUser , getMessagesByUserId , subscribeToNewMessages , unsubscribeToNewMessages]);
 
       useEffect(() => {
         if(messageEndRef.current) {
           messageEndRef.current.scrollIntoView({ behavior: "smooth" });
         }
       }, [messages]);
+
+ 
 
 
       return (
