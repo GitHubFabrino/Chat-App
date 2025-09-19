@@ -7,7 +7,7 @@ export const arcjetProtection = async (req, res, next) => {
 
         const decision = await aj.protect(req);
         console.log("Arcjet decision:", decision);
-        console.log("Decision denied?", decision.isDenied);
+        console.log("Decision denied?", decision.isDenied());
         console.log("Decision reason?", decision.reason);
 
 
