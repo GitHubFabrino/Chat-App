@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import axiosInstance from "../lib/axios";
 import { toast } from "react-hot-toast";
+import { useAuthStore } from "./useAuthStore";
 
 export const useChatStore = create((set , get) => ({
     allContacts : [] , 
@@ -72,7 +73,35 @@ export const useChatStore = create((set , get) => ({
         }finally {
             set({ isMessagesLoading : false });
         }
-    }
+    },
+
+    sendMessage : async (message) => {
+        const { messages , selectedUser} = get();
+        const {authUser} = useAuthStore.getState();
+        const tempId = `temp-${Date.now()}`;
+
+        const optimisticMessage = {
+            _id : tempId,
+            text : message.text,
+            image : message.image,
+            senderId : authUser._id,
+            receiverId : selectedUser._id,
+            createdAt : new Date().toISOString(),
+            isOptimistic : true,
+        }
+
+        set({ messages : [...messages , optimisticMessage] });
+
+
+        try {
+            const res = await axiosInstance.post(`/messages/send/${selectedUser._id}` , message);
+            set({ messages : [...messages , res.data] });
+        } catch (error) {
+            set({ messages : messages.filter((msg) => msg._id !== tempId) });
+            console.log("error sending message" , error);
+            toast.error(error.response.data.message || "Failed to send message");
+        }
+    },
     
 
     
