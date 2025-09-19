@@ -1,10 +1,11 @@
-import React , { useState , useRef } from 'react'
+import React , { useState , useRef, useEffect } from 'react'
 import { useChatStore } from '../store/useChatStore'
 import { useAuthStore } from '../store/useAuthStore'
 import { SendIcon } from 'lucide-react'
 import { ImageIcon } from 'lucide-react'
 import { XIcon } from 'lucide-react'
 import useKeyboardSound from "../hooks/useKeyboardSound";
+import { toast } from 'react-hot-toast';
 function MessageInput() {
     const {
           activeTab ,
@@ -19,13 +20,50 @@ function MessageInput() {
           isUserLoading , 
           isMessagesLoading , 
           isSoundEnabled,
-          sendMessage } = useChatStore();
-          const {authUser} = useAuthStore();
+          sendMessage ,
+          typing ,
+          stopTyping,
+          count ,
+          typingUsers ,
+        handleUserTyping} = useChatStore();
+          const {authUser , socket} = useAuthStore();
 
           const [text, setText] = useState('');
           const [imagePreview, setImagePreview] = useState(null);
           const fileInputRef = useRef(null);
           const { playRandomKeyStrokeSound } = useKeyboardSound();
+
+      const [isTyping , setIsTyping] = useState(false);
+      let typingTimeout;
+     
+      useEffect(() => {
+        if (!socket) return;
+        handleUserTyping();
+        return () => {
+          socket.off('userIsTyping', handleUserTyping);
+        };
+      }, [socket, selectedUser, typingUsers]);
+      
+      const handleInputChange = (e) => {
+        console.log('tapyyy');
+        
+        setText(e.target.value);
+        isSoundEnabled && playRandomKeyStrokeSound();
+        if(!isTyping){
+          setIsTyping(true);
+          console.log('typing');
+          typing();
+          
+        }
+
+        clearTimeout(typingTimeout);
+
+        typingTimeout = setTimeout(() => {
+          setIsTyping(false);
+          console.log('not typing');
+          stopTyping();
+        }, 3000);
+      }
 
 
       const handleSendMessage = (e) => {
@@ -105,10 +143,7 @@ function MessageInput() {
         <input
           type="text"
           value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            isSoundEnabled && playRandomKeyStrokeSound();
-          }}
+          onChange={handleInputChange}
           className="flex-1 bg-slate-800/50 border border-slate-700/50 rounded-lg py-2 px-4 text-white"
           placeholder="Type your message..."
         />

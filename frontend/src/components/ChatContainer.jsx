@@ -20,8 +20,12 @@ function ChatContainer() {
       isMessagesLoading , 
       isSoundEnabled , 
       subscribeToNewMessages,
-      unsubscribeToNewMessages } = useChatStore();
-      const {authUser} = useAuthStore();
+      unsubscribeToNewMessages,
+      typingUsers,
+      handleUserTyping,
+      unHandleUserTyping,
+      testlearn } = useChatStore();
+      const {authUser , socket} = useAuthStore();
 
       const messageEndRef = useRef(null);
 
@@ -29,6 +33,7 @@ function ChatContainer() {
         if(selectedUser) {
           getMessagesByUserId(selectedUser._id);
           subscribeToNewMessages();
+          testlearn();
           return () => {
             unsubscribeToNewMessages();
           };
@@ -39,8 +44,18 @@ function ChatContainer() {
         if(messageEndRef.current) {
           messageEndRef.current.scrollIntoView({ behavior: "smooth" });
         }
-      }, [messages]);
+      }, [messages, typingUsers]);
 
+        useEffect(() => {
+              if (!socket) return;
+              handleUserTyping();
+              unHandleUserTyping();
+              return () => {
+                socket.off('userIsTyping', handleUserTyping);
+                socket.off('userIsNotTyping', unHandleUserTyping);
+              };
+              
+            }, [socket, selectedUser, typingUsers]);
  
 
 
@@ -75,6 +90,18 @@ function ChatContainer() {
                     </div>
                   </div>
                 ))}
+                {typingUsers.senderId === selectedUser._id && typingUsers.isTyping && (
+                    <div className="chat-start">
+                      <div className="chat-bubble relative bg-slate-800 text-slate-200">
+                        <div className="flex gap-1 mt-2">
+                          <span className="animate-bounce inline-block text-2xl">.</span>
+                          <span className="animate-bounce inline-block text-2xl [animation-delay:0.2s]">.</span>
+                          <span className="animate-bounce inline-block text-2xl [animation-delay:0.4s]">.</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                 {/* 👇 scroll target */}
                 <div ref={messageEndRef} />
               </div>

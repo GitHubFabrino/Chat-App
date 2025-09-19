@@ -16,11 +16,24 @@ function ChatsList() {
        getAllContacts,
        setSelectedUser,
        isUserLoading , 
+       typingUsers,
+       handleUserTyping,
+       unHandleUserTyping,
        isMessagesLoading , 
        isSoundEnabled } = useChatStore();
 
-       const {onlineUsers} = useAuthStore();
+       const {onlineUsers, socket} = useAuthStore();
 
+       useEffect(() => {
+        if (!socket) return;
+        handleUserTyping();
+        unHandleUserTyping();
+        return () => {
+          socket.off('userIsTyping', handleUserTyping);
+          socket.off('userIsNotTyping', unHandleUserTyping);
+        };
+        
+      }, [socket, selectedUser, typingUsers]);
   useEffect(() => {
     getMyChatPartners();
   }, [getMyChatPartners]);
@@ -28,6 +41,9 @@ function ChatsList() {
   if(isUserLoading) return <UsersLoadingSkeleton />
   if(chats.length === 0) return <NoChatsFound />
 
+ 
+  
+  
   return (
     <>
       {chats.map((chat) => (
@@ -42,7 +58,18 @@ function ChatsList() {
                 <img src={chat.profilePicture || "/avatar.png"} alt={chat.fullname} />
               </div>
             </div>
+            <div className="flex flex-col">
             <h4 className="text-slate-200 font-medium truncate">{chat.fullname}</h4>
+            {typingUsers.senderId === chat._id && typingUsers.isTyping && selectedUser?._id !== chat._id && (
+  <div className="flex items-center gap-1 text-xs text-slate-400">
+    <span className="animate-pulse">Is typing</span>
+    <span className="animate-bounce inline-block">.</span>
+    <span className="animate-bounce inline-block [animation-delay:0.2s]">.</span>
+    <span className="animate-bounce inline-block [animation-delay:0.4s]">. </span>
+  </div>
+)}
+
+            </div>
           </div>
         </div>
       ))}

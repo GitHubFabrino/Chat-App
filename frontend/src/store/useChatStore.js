@@ -13,6 +13,8 @@ export const useChatStore = create((set, get) => ({
   isUserLoading: false,
   isMessagesLoading: false,
   isSoundEnabled: JSON.parse(localStorage.getItem("isSoundEnabled")) === true,
+  count : 0,
+  typingUsers : [],
 
   toggleSound: () => {
     localStorage.setItem("isSoundEnabled", !get().isSoundEnabled);
@@ -130,5 +132,45 @@ export const useChatStore = create((set, get) => ({
   unsubscribeToNewMessages: () => {
     const socket = useAuthStore.getState().socket;
     socket.off("newMessage");
+  },
+
+  testlearn : () => {
+    console.log("testlearn");
+    const socket = useAuthStore.getState().socket;
+    socket.on("test", (data) => {
+      console.log("test", data);
+    });
+
+  },
+  typing : () => {
+    const socket = useAuthStore.getState().socket;
+    const {selectedUser} = get();
+    socket.emit("typing", {
+      receiverId: selectedUser._id,
+      senderId: useAuthStore.getState().authUser._id,
+    });
+  },
+  handleUserTyping : () => {
+    const socket = useAuthStore.getState().socket;
+    socket.on("userIsTyping", (data) => {
+      console.log("user is typing", data);
+      set({ typingUsers: data });
+    });
+  },
+  stopTyping : () => {
+    const socket = useAuthStore.getState().socket;
+    const {selectedUser} = get();
+    console.log("stop typing", selectedUser);
+    socket.emit("stopTyping", {
+      receiverId: selectedUser._id,
+      senderId: useAuthStore.getState().authUser._id,
+    });
+  },
+  unHandleUserTyping : () => {
+    const socket = useAuthStore.getState().socket;
+    socket.on("userIsNotTyping", (data) => {
+      console.log("user is not typing", data);
+      set({ typingUsers: data });
+    });
   },
 }));

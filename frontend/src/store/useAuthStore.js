@@ -2,7 +2,7 @@ import { create } from "zustand";
 import axiosInstance from "../lib/axios";
 import { toast } from "react-hot-toast";
 import { io } from "socket.io-client";
-
+import { useChatStore } from "./useChatStore";
 
 const BASE_URL = import.meta.env.MODE === "development" ? "http://localhost:3000" : "/";
 
@@ -96,6 +96,20 @@ export const useAuthStore = create((set, get) => ({
 
       socket.on("getOnlineUsers" , (userIds) => {
         set({onlineUsers : userIds});
+      })
+
+      socket.on("userIsTyping" , (data) => {
+        console.log("user is typing auth" , data);
+        const { typingUsers } = useChatStore.getState().typingUsers;
+        set({ typingUsers : data });
+        
+      })
+
+      socket.on("userIsNotTyping" , (data) => {
+        console.log("user is not typing" , data);
+        const { typingUsers } = useChatStore.getState().typingUsers;
+        set({ typingUsers : data });
+        
       })
 
     },

@@ -8,6 +8,7 @@ function ChatHeader() {
   const { onlineUsers } = useAuthStore();
   const isOnline = onlineUsers.includes(selectedUser._id);
 
+console.log("selectedUser********************", selectedUser);
 
   useEffect(() => {
     const handleEscKey = (event) => {

@@ -5,11 +5,7 @@ import User from "../models/User.js";
 export const socketAuthMiddleware = async (socket, next) => {
     try {
 
-        //extract token
-        console.log("------------------------------------------------");
-        console.log("handshake headers:", socket.handshake?.headers);
-        console.log("handshake auth keys:", Object.keys(socket.handshake?.auth || {}));
-        console.log("------------------------------------------------");
+        
 
         const cookieHeader = socket.handshake?.headers?.cookie || "";
         const jwtCookie = cookieHeader

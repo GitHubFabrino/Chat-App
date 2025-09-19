@@ -26,25 +26,9 @@ export function getReceiverSocketId(userId){
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // this is for storing online users
 const userSocketMap = {}; // {userId: socketId}
+const userSocketTaping = {};
 
 io.on("connection", (socket) => {
     console.log("a user connected" , socket.user.fullname);
@@ -61,6 +45,33 @@ io.on("connection", (socket) => {
         io.emit("getOnlineUsers", Object.keys(userSocketMap));
     });
 
+
+    socket.on("typing", (data) => {
+        // Vérifier si le socket du destinataire est connecté
+        const receiverSocketId = userSocketMap[data.receiverId];
+        
+        if (receiverSocketId) {
+            // Envoyer directement au socket du destinataire
+            io.to(receiverSocketId).emit("userIsTyping", {
+                senderId: data.senderId,
+                isTyping: true,
+            });
+        }
+        console.log("user is typing", data, "to", data.receiverId);
+    });
+    socket.on("stopTyping", (data) => {
+        // Vérifier si le socket du destinataire est connecté
+        const receiverSocketId = userSocketMap[data.receiverId];
+        
+        if (receiverSocketId) {
+            // Envoyer directement au socket du destinataire
+            io.to(receiverSocketId).emit("userIsNotTyping", {
+                senderId: data.senderId,
+                isTyping: false,
+            });
+        }
+        console.log("user is not  typing", data, "to", data.receiverId);
+    });
 });
 
 export {io , app , server};
