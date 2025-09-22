@@ -28,7 +28,9 @@ export const useChatStore = create((set, get) => ({
     set({ isUserLoading: true });
     try {
       const res = await axiosInstance.get("/messages/contacts");
-      set({ allContacts: res.data });
+      console.log("all contacts", res.data);
+      const sortedContacts = res?.data?.sort((a, b) => new Date(b.lastMessage?.date) - new Date(a.lastMessage?.date));
+      set({ allContacts: sortedContacts });
     } catch (error) {
       console.log("error getting all contacts", error);
       toast.error(error.response.data.message);
@@ -41,7 +43,9 @@ export const useChatStore = create((set, get) => ({
     set({ isUserLoading: true });
     try {
       const res = await axiosInstance.get("/messages/chats");
-      set({ chats: res.data });
+      console.log("my partners", res.data);
+      const sortedChats = res?.data?.sort((a, b) => new Date(b.lastMessage?.date) - new Date(a.lastMessage?.date));
+      set({ chats: sortedChats });
     } catch (error) {
       console.log("error getting my partners", error);
       toast.error(error.response.data.message);
@@ -101,6 +105,7 @@ export const useChatStore = create((set, get) => ({
         message
       );
       set({ messages: [...messages, res.data] });
+     
     } catch (error) {
       set({ messages: messages.filter((msg) => msg._id !== tempId) });
       console.log("error sending message", error);
